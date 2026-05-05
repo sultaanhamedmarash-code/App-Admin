@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Allaroundtheearth-S4 — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#E8272A;--yellow:#FFD600;--dark:#0f0f0f;--card:#1a1a1a;--card2:#222;--border:rgba(255,255,255,0.08);--text:#f0f0f0;--muted:#888;--green:#22c55e;--blue:#3b82f6;--accent:#E8272A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--dark);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 80% 0%,rgba(232,39,42,0.1) 0%,transparent 55%);pointer-events:none;z-index:0}
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;z-index:1}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;width:360px;max-width:100%;text-align:center}
+.login-logo{width:64px;height:64px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-family:'Bangers',cursive;font-size:26px;color:#fff;margin:0 auto 14px;border:3px solid var(--yellow)}
+.login-card h2{font-family:'Bangers',cursive;font-size:26px;letter-spacing:2px;color:var(--yellow);margin-bottom:4px}
+.login-card .sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.role-toggle{display:flex;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:4px;margin-bottom:16px;gap:4px}
+.role-tab{flex:1;padding:9px;border:none;background:none;color:var(--muted);font-size:13px;font-weight:800;cursor:pointer;border-radius:9px;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.role-tab.active{background:var(--red);color:#fff}
+.team-hint{font-size:12px;color:#60a5fa;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.6;text-align:left;display:none}
+.login-err{display:none;font-size:12px;color:#f87171;font-weight:700;margin-bottom:8px}
+.login-card input{width:100%;padding:11px 14px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:'Nunito',sans-serif;outline:none;margin-bottom:12px;text-align:center;letter-spacing:2px;transition:border-color 0.2s}
+.login-card input:focus{border-color:rgba(255,255,255,0.3)}
+.login-btn{width:100%;padding:12px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.login-btn:hover{background:#c0201f;transform:translateY(-1px)}
+.viewer-link{display:inline-block;margin-top:14px;font-size:12px;color:var(--muted);text-decoration:none;font-weight:700}
+.viewer-link:hover{color:var(--text)}
+#ghostBanner{display:none;background:rgba(139,92,246,0.2);border-bottom:2px solid rgba(139,92,246,0.5);padding:8px 24px;text-align:center;font-size:12px;font-weight:800;color:#a78bfa;letter-spacing:1px;position:relative;z-index:20}
+#adminSite{display:none}
+.header{position:relative;z-index:2;background:linear-gradient(135deg,#1a0000,#2a0505,#1a0000);border-bottom:2px solid var(--accent);padding:0 24px;transition:border-color 0.5s}
+.header-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;flex-wrap:wrap}
+.logo-area{display:flex;align-items:center;gap:12px}
+.logo-icon{width:44px;height:44px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Bangers',cursive;font-size:20px;color:#fff;border:2px solid var(--yellow);transition:background 0.5s}
+.channel-name{font-family:'Bangers',cursive;font-size:22px;letter-spacing:2px;color:#fff}
+.role-badge{font-size:10px;font-weight:800;padding:3px 9px;background:rgba(255,214,0,0.15);color:var(--yellow);border:1px solid rgba(255,214,0,0.3);border-radius:20px;letter-spacing:1px;text-transform:uppercase;display:inline-block;margin-top:3px}
+.hdr-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr-btn{padding:7px 14px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s;border:1px solid var(--border);background:rgba(255,255,255,0.06);color:var(--muted);text-decoration:none;display:inline-block}
+.hdr-btn:hover{background:rgba(255,255,255,0.1);color:var(--text)}
+.hdr-btn.ghost{background:rgba(139,92,246,0.12);border-color:rgba(139,92,246,0.3);color:#a78bfa}
+.nav{position:relative;z-index:2;background:#111;border-bottom:1px solid var(--border);padding:0 24px}
+.nav-inner{max-width:960px;margin:0 auto;display:flex;gap:4px;overflow-x:auto}
+.nav-btn{background:none;border:none;color:var(--muted);padding:12px 15px;font-size:13px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;font-family:'Nunito',sans-serif}
+.nav-btn:hover{color:var(--text)}
+.nav-btn.active{color:var(--yellow);border-bottom-color:var(--yellow)}
+.nav-btn.locked{opacity:0.2;pointer-events:none;cursor:default}
+.main{max-width:960px;margin:0 auto;padding:24px 20px;position:relative;z-index:1}
+.section-title{font-family:'Bangers',cursive;font-size:24px;letter-spacing:2px;color:var(--yellow);margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
+.tab-page{display:none}.tab-page.active{display:block}
+.form-label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:0.8px;text-transform:uppercase;margin-bottom:6px;display:block}
+.form-input{width:100%;padding:10px 13px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:'Nunito',sans-serif;outline:none;margin-bottom:12px;transition:border-color 0.2s}
+.form-input:focus{border-color:rgba(255,255,255,0.3)}
+.form-input::placeholder{color:var(--muted)}
+select.form-input{cursor:pointer}
+select.form-input option{background:#1a1a1a}
+.form-textarea{width:100%;padding:10px 13px;background:var(--card2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:'Nunito',sans-serif;outline:none;resize:none;height:80px;margin-bottom:12px;transition:border-color 0.2s}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}}
+.btn-primary{padding:10px 22px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-sec{padding:9px 16px;background:var(--card2);color:var(--muted);border:1px solid var(--border);border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.btn-sec:hover{background:rgba(255,255,255,0.08);color:var(--text)}
+.btn-danger{padding:6px 12px;background:rgba(232,39,42,0.12);color:#f87171;border:1px solid rgba(232,39,42,0.25);border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.btn-danger:hover{background:rgba(232,39,42,0.22)}
+.btn-success{padding:6px 12px;background:rgba(34,197,94,0.12);color:#4ade80;border:1px solid rgba(34,197,94,0.25);border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif}
+.btn-yellow{padding:8px 16px;background:rgba(255,214,0,0.12);color:var(--yellow);border:1px solid rgba(255,214,0,0.25);border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.btn-yellow:hover{background:rgba(255,214,0,0.2)}
+.btn-purple{padding:8px 16px;background:rgba(139,92,246,0.12);color:#a78bfa;border:1px solid rgba(139,92,246,0.25);border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.btn-purple:hover{background:rgba(139,92,246,0.2)}
+.flash{display:none;font-size:12px;color:var(--green);font-weight:700;margin-top:8px}
+.opt-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.opt-row .form-input{margin-bottom:0;flex:1}
+.opt-row .remove-opt{padding:8px 10px;background:var(--card2);color:#f87171;border:1px solid rgba(232,39,42,0.2);border-radius:8px;cursor:pointer;font-size:12px;font-weight:800;font-family:'Nunito',sans-serif;flex-shrink:0}
+.poll-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.poll-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.poll-card-q{font-size:15px;font-weight:800;flex:1;line-height:1.3;margin-top:8px}
+.poll-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.cat-tag{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:0.8px;text-transform:uppercase;margin-right:6px}
+.cat-unboxing{background:rgba(34,197,94,0.12);color:#4ade80;border:1px solid rgba(34,197,94,0.25)}
+.cat-qa{background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.25)}
+.cat-challenge{background:rgba(255,214,0,0.12);color:var(--yellow);border:1px solid rgba(255,214,0,0.25)}
+.cat-other{background:rgba(255,255,255,0.06);color:var(--muted);border:1px solid var(--border)}
+.status-open{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(34,197,94,0.12);color:#4ade80;border:1px solid rgba(34,197,94,0.25)}
+.status-closed{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:rgba(232,39,42,0.12);color:#f87171;border:1px solid rgba(232,39,42,0.25)}
+.opt-result-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.opt-result-name{flex:1;font-size:13px;font-weight:700}
+.opt-bar-bg{flex:0 0 120px;background:rgba(255,255,255,0.08);border-radius:4px;height:8px}
+.opt-bar-fill{background:var(--accent);height:8px;border-radius:4px;transition:width 0.6s}
+.opt-result-pct{font-size:11px;color:var(--muted);font-weight:700;min-width:38px;text-align:right}
+.poll-footer{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.timer-info{font-size:11px;color:#f87171;font-weight:700}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:18px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.stat-num{font-family:'Bangers',cursive;font-size:28px;color:var(--yellow);letter-spacing:1px}
+.stat-lbl{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-top:2px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.lb-row:last-child{border-bottom:none}
+.lb-rank{font-family:'Bangers',cursive;font-size:18px;width:26px;color:var(--muted)}
+.lb-rank.top{color:var(--yellow)}
+.lb-name{flex:1;font-size:13px;font-weight:700}
+.lb-meta{font-size:11px;color:var(--muted)}
+.lb-votes{font-size:13px;font-weight:800;color:var(--accent)}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.q-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.q-name{font-size:12px;font-weight:800;margin-bottom:4px}
+.q-text{font-size:14px;color:#ccc;line-height:1.5}
+.q-actions{display:flex;gap:6px;flex-shrink:0}
+.answered-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;background:rgba(34,197,94,0.12);color:#4ade80;border:1px solid rgba(34,197,94,0.25);margin-left:6px}
+.announce-preview{background:#EF9F27;color:#111;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:700;text-align:center;margin-top:12px;display:none}
+.alert-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--red),#c0201f);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;font-family:'Bangers',cursive;letter-spacing:2px;transition:all 0.2s;margin-bottom:14px}
+.alert-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.status-btn{padding:8px 16px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.25);border-radius:10px;color:#4ade80;font-size:12px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;transition:all 0.2s}
+.status-btn.on{background:rgba(34,197,94,0.25);border-color:rgba(34,197,94,0.6)}
+.hype-bar-wrap{background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-top:12px}
+.hype-bar-bg{flex:1;height:10px;background:rgba(255,255,255,0.08);border-radius:5px;overflow:hidden}
+.hype-bar-fill{height:100%;background:linear-gradient(90deg,#f97316,#FFD600);border-radius:5px;transition:width 0.5s}
+.vault-item-row{background:rgba(255,214,0,0.06);border:1px solid rgba(255,214,0,0.15);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.suggest-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.shout-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.filter-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(232,39,42,0.1);border:1px solid rgba(232,39,42,0.2);border-radius:20px;font-size:12px;font-weight:700;color:#f87171;margin:3px}
+.filter-tag button{background:none;border:none;cursor:pointer;color:#f87171;font-size:12px;padding:0}
+.theme-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all 0.2s;display:inline-block}
+.theme-dot:hover{transform:scale(1.15)}
+.theme-dot.chosen{border-color:#fff;transform:scale(1.15)}
+.team-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.team-card-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.team-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0}
+.team-info{flex:1}
+.team-name-label{font-size:15px;font-weight:800}
+.team-perm-count{font-size:12px;color:var(--muted);margin-top:2px}
+.perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:500px){.perm-grid{grid-template-columns:1fr}}
+.perm-row{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:border-color 0.2s}
+.perm-row.on{border-color:rgba(34,197,94,0.3);background:rgba(34,197,94,0.04)}
+.perm-name{font-size:12px;font-weight:800}
+.perm-desc{font-size:11px;color:var(--muted);margin-top:1px}
+.perm-toggle{position:relative;width:36px;height:20px;flex-shrink:0;cursor:pointer}
+.perm-toggle input{opacity:0;width:0;height:0;position:absolute}
+.perm-slider{position:absolute;inset:0;background:rgba(255,255,255,0.1);border-radius:20px;transition:all 0.2s}
+.perm-slider::before{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#888;left:3px;top:3px;transition:all 0.2s}
+.perm-toggle input:checked+.perm-slider{background:rgba(34,197,94,0.3)}
+.perm-toggle input:checked+.perm-slider::before{background:#22c55e;transform:translateX(16px)}
+.media-row{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.media-thumb{width:44px;height:44px;border-radius:8px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid var(--border)}
+.media-info{flex:1}
+.media-name{font-size:13px;font-weight:800;margin-bottom:2px}
+.media-meta{font-size:11px;color:var(--muted)}
+.empty{text-align:center;padding:36px;color:var(--muted);font-size:14px;font-weight:600}
+.ai-spin{display:none;font-size:12px;color:#a78bfa;font-weight:700;margin-top:8px;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.4}}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">S4</div>
+    <h2>Admin Panel</h2>
+    <p class="sub">Allaroundtheearth-S4</p>
+    <div class="role-toggle">
+      <button class="role-tab active" id="tabCreator" onclick="setRole('creator')">👑 Creator</button>
+      <button class="role-tab" id="tabTeam" onclick="setRole('team')">👥 Team Member</button>
+    </div>
+    <div class="team-hint" id="teamHint">Enter the <strong>password your creator gave you</strong>. Your access depends on what permissions were assigned to you.</div>
+    <p class="login-err" id="loginErr">Wrong password. Try again.</p>
+    <input type="password" id="pwInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Log In ▶</button>
+    <a href="index.html" class="viewer-link">← Go to viewer page</a>
+  </div>
+</div>
+
+<div id="ghostBanner">👻 GHOST MODE — Viewing as a viewer. Stats not affected.</div>
+
+<div id="adminSite">
+  <div class="header">
+    <div class="header-inner">
+      <div class="logo-area">
+        <div class="logo-icon" id="logoIcon">S4</div>
+        <div>
+          <div class="channel-name">Allaroundtheearth-S4</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:3px">
+            <span class="role-badge" id="roleBadge">Admin Panel</span>
+            <span style="font-size:11px;color:var(--muted);font-weight:700" id="loggedInName"></span>
+          </div>
+        </div>
+      </div>
+      <div class="hdr-btns">
+        <button class="hdr-btn ghost" onclick="toggleGhost()">👻 Ghost Mode</button>
+        <a href="index.html" class="hdr-btn">View as viewer ↗</a>
+        <button class="hdr-btn" onclick="doLogout()">Log out</button>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-inner">
+      <button class="nav-btn active" onclick="goTab('polls',this)">📊 Polls</button>
+      <button class="nav-btn" onclick="goTab('announce',this)">📢 Announce</button>
+      <button class="nav-btn" onclick="goTab('hype',this)">🚂 Hype Train</button>
+      <button class="nav-btn" onclick="goTab('vault',this)">🔒 Vault</button>
+      <button class="nav-btn" onclick="goTab('questions',this)">❓ Questions</button>
+      <button class="nav-btn" onclick="goTab('suggest',this)">💡 Suggestions</button>
+      <button class="nav-btn" onclick="goTab('shoutouts',this)">⭐ Shoutouts</button>
+      <button class="nav-btn" onclick="goTab('moderation',this)">🛡 Moderation</button>
+      <button class="nav-btn" onclick="goTab('theme',this)">🎨 Theme</button>
+      <button class="nav-btn" onclick="goTab('team',this)">👥 Team</button>
+      <button class="nav-btn" onclick="goTab('media',this)">📁 Media</button>
+      <button class="nav-btn" onclick="goTab('stats',this)">📈 Stats</button>
+    </div>
+  </div>
+  <div class="main">
+
+    <div class="tab-page active" id="tab-polls">
+      <div class="section-title">Create a Poll</div>
+      <div class="card">
+        <label class="form-label">Poll Question</label>
+        <input class="form-input" id="pollQ" placeholder="e.g. What should I unbox next?">
+        <div class="two-col">
+          <div>
+            <label class="form-label">Category</label>
+            <select class="form-input" id="pollCat">
+              <option value="unboxing">📦 Unboxing</option>
+              <option value="qa">❓ Q&A</option>
+              <option value="challenge">⚡ Challenge</option>
+              <option value="other">🌐 Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Auto-close timer (mins, optional)</label>
+            <input class="form-input" type="number" id="timerMins" placeholder="e.g. 60" min="1">
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;margin-bottom:14px">
+          <input type="checkbox" id="isMystery" style="width:16px;height:16px;accent-color:var(--accent)">
+          🎭 Mystery Poll (hide options until you reveal them)
+        </label>
+        <label class="form-label">Options</label>
+        <div id="optInputs">
+          <div class="opt-row"><input class="form-input" placeholder="Option 1"><button class="remove-opt" onclick="removeOpt(this)">✕</button></div>
+          <div class="opt-row"><input class="form-input" placeholder="Option 2"><button class="remove-opt" onclick="removeOpt(this)">✕</button></div>
+        </div>
+        <button class="btn-sec" onclick="addOpt()" style="margin-bottom:14px">+ Add option</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="createPoll()">Create Poll ▶</button>
+          <button class="btn-purple" onclick="aiGenPoll()">🤖 AI Generate</button>
+        </div>
+        <p class="ai-spin" id="aiSpin">✨ AI is writing your poll...</p>
+        <p class="flash" id="pollFlash">✓ Poll created and live!</p>
+      </div>
+      <div class="section-title" style="margin-top:4px">Your Polls</div>
+      <div id="pollList"></div>
+    </div>
+
+    <div class="tab-page" id="tab-announce">
+      <div class="section-title">Announcements & Alerts</div>
+      <div class="card">
+        <button class="alert-btn" onclick="sendAlert()">🔔 SEND ALERT TO ALL VIEWERS</button>
+        <label class="form-label">Banner message</label>
+        <textarea class="form-textarea" id="announceText" placeholder="e.g. New video dropping Friday 6PM! 🎁"></textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="setAnnounce()">Show Banner ▶</button>
+          <button class="btn-sec" onclick="clearAnnounce()">Clear</button>
+        </div>
+        <p class="flash" id="announceFlash">✓ Banner updated!</p>
+        <div class="announce-preview" id="announcePreview"></div>
+      </div>
+      <div class="section-title">Creator Status</div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Shows a live indicator to viewers when you're online or typing.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="status-btn" id="btnOnline" onclick="setStatus('online')">🟢 Set Online</button>
+          <button class="status-btn" id="btnTyping" onclick="setStatus('typing')">✍️ Set Typing</button>
+          <button class="btn-sec" onclick="setStatus('offline')">⚫ Go Offline</button>
+        </div>
+        <p class="flash" id="statusFlash">✓ Status updated!</p>
+      </div>
+    </div>
+
+    <div class="tab-page" id="tab-hype">
+      <div class="section-title">🚂 Hype Train</div>
+      <div class="card">
+        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.6">Set a vote goal. A glowing progress bar fills on the viewer side. At 100%, the Vault auto-unlocks and confetti fires.</p>
+        <label class="form-label">Vote Goal</label>
+        <input class="form-input" type="number" id="hypeGoalInput" placeholder="e.g. 500" min="1">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="enableHype()">Enable Hype Train ▶</button>
+          <button class="btn-sec" onclick="disableHype()">Disable</button>
+        </div>
+        <p class="flash" id="hypeFlash">✓ Hype Train updated!</p>
+        <div class="hype-bar-wrap" id="hypePreview" style="display:none">
+          <span style="font-size:13px">🚂</span>
+          <div class="hype-bar-bg"><div class="hype-bar-fill" id="hypeBarFill" style="width:0%"></div></div>
+          <span id="hypePct" style="font-size:12px;font-weight:800;color:var(--yellow)">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-page" id="tab-vault">
+      <div class="section-title">🔒 The Vault</div>
+      <div class="card">
+        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.6">Add exclusive content then unlock it for all viewers at once.</p>
+        <label class="form-label">Item Title</label>
+        <input class="form-input" id="vaultTitle" placeholder="e.g. 🎥 Exclusive Behind-the-Scenes">
+        <label class="form-label">Description / Link</label>
+        <textarea class="form-textarea" id="vaultDesc" placeholder="https://youtube.com/..."></textarea>
+        <button class="btn-yellow" onclick="addVaultItem()" style="margin-bottom:14px">+ Add to Vault</button>
+        <div id="vaultItems"></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
+        <label class="form-label">Discount Code (optional)</label>
+        <input class="form-input" id="discountInput" placeholder="e.g. EARTH20">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="unlockVault()">🔓 Unlock Vault for Everyone</button>
+          <button class="btn-danger" onclick="lockVault()" style="padding:10px 16px;font-size:12px">🔒 Lock</button>
+        </div>
+        <p class="flash" id="vaultFlash">✓ Vault updated!</p>
+      </div>
+    </div>
+
+    <div class="tab-page" id="tab-questions">
+      <div class="section-title">❓ Viewer Questions</div>
+      <div id="qList"></div>
+    </div>
+
+    <div class="tab-page" id="tab-suggest">
+      <div class="section-title">💡 Poll Suggestions</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Fans submit ideas. Click Approve to instantly turn it into a real poll.</p>
+      <div id="suggestList"></div>
+    </div>
+
+    <div class="tab-page" id="tab-shoutouts">
+      <div class="section-title">⭐ Fan Shoutouts</div>
+      <div class="card">
+        <label class="form-label">Fan Name</label>
+        <input class="form-input" id="shoutName" placeholder="e.g. Sarah_123">
+        <label class="form-label">Message</label>
+        <input class="form-input" id="shoutText" placeholder="e.g. Been watching since S1! 🌍">
+        <button class="btn-primary" onclick="addShoutout()">Add Shoutout ▶</button>
+        <p class="flash" id="shoutFlash">✓ Shoutout added!</p>
+      </div>
+      <div id="shoutList"></div>
+    </div>
+
+    <div class="tab-page" id="tab-moderation">
+      <div class="section-title">🛡 Word Filter</div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Banned words are auto-blocked in comments and questions.</p>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <input class="form-input" id="filterWord" placeholder="Add banned word…" style="margin-bottom:0" onkeydown="if(event.key==='Enter')addFilterWord()">
+          <button class="btn-danger" onclick="addFilterWord()" style="padding:10px 16px;font-size:13px">Add</button>
+        </div>
+        <div id="filterTags"></div>
+        <p class="flash" id="filterFlash">✓ Filter updated!</p>
+      </div>
+    </div>
+
+    <div class="tab-page" id="tab-theme">
+      <div class="section-title">🎨 Theme Engine</div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Change the accent colour of the entire app. Viewers see it instantly.</p>
+        <label class="form-label">Pick a colour</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px" id="themeDotsWrap"></div>
+        <label class="form-label">Or enter custom hex</label>
+        <div style="display:flex;gap:8px;margin-bottom:14px">
+          <input class="form-input" id="customHex" placeholder="#E8272A" style="margin-bottom:0">
+          <button class="btn-sec" onclick="applyCustomHex()">Apply</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted)">Current: <span id="currentHex" style="font-weight:800;color:var(--yellow)">#E8272A</span></p>
+        <p class="flash" id="themeFlash">✓ Theme updated!</p>
+      </div>
+    </div>
+
+    <div class="tab-page" id="tab-team">
+      <div class="section-title">👥 Team Accounts</div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.7">
+          Add a team member and pick <strong style="color:var(--text)">exactly</strong> what they can do.
+          They log in on the same page using the <strong style="color:var(--yellow)">👥 Team Member</strong> tab with their own password.
+          Click <strong style="color:var(--yellow)">✏️ Edit</strong> on any member below to change their permissions anytime.
+        </p>
+        <div class="two-col" style="margin-bottom:16px">
+          <div>
+            <label class="form-label">Name</label>
+            <input class="form-input" id="teamName" placeholder="e.g. Jamie">
+          </div>
+          <div>
+            <label class="form-label">Password (min 4 chars)</label>
+            <input class="form-input" type="password" id="teamPass" placeholder="Set their login password">
+          </div>
+        </div>
+        <label class="form-label" style="margin-bottom:10px">Permissions — toggle what they can access</label>
+        <div class="perm-grid" id="permGrid"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;margin-bottom:16px">
+          <button class="btn-sec" onclick="selectAll(true)" style="font-size:12px">✓ All On</button>
+          <button class="btn-sec" onclick="selectAll(false)" style="font-size:12px">✕ All Off</button>
+          <button class="btn-yellow" onclick="applyPreset('moderator')" style="font-size:12px">🛡 Moderator Preset</button>
+          <button class="btn-yellow" onclick="applyPreset('editor')" style="font-size:12px">✏️ Editor Preset</button>
+        </div>
+        <button class="btn-primary" onclick="saveTeamMember()" style="width:100%;padding:13px;font-size:14px" id="teamSaveBtn">Add Team Member ▶</button>
+        <button class="btn-sec" onclick="cancelEdit()" id="teamCancelBtn" style="width:100%;padding:10px;margin-top:8px;display:none">Cancel Edit</button>
+        <p class="flash" id="teamFlash">✓ Saved!</p>
+      </div>
+      <div class="section-title" style="margin-top:4px">Team Members</div>
+      <div id="teamList"></div>
+    </div>
+
+    <div class="tab-page" id="tab-media">
+      <div class="section-title">📁 Media Library</div>
+      <div class="card">
+        <div class="two-col">
+          <div>
+            <label class="form-label">Asset Name</label>
+            <input class="form-input" id="mediaName" placeholder="e.g. iPhone 17 Promo">
+          </div>
+          <div>
+            <label class="form-label">URL</label>
+            <input class="form-input" id="mediaUrl" placeholder="https://...">
+          </div>
+        </div>
+        <select class="form-input" id="mediaType">
+          <option value="image">🖼 Image</option>
+          <option value="video">🎥 Video</option>
+          <option value="doc">📄 Document</option>
+          <option value="other">📦 Other</option>
+        </select>
+        <button class="btn-primary" onclick="addMedia()">Add Asset ▶</button>
+        <p class="flash" id="mediaFlash">✓ Asset added!</p>
+      </div>
+      <div id="mediaList"></div>
+    </div>
+
+    <div class="tab-page" id="tab-stats">
+      <div class="section-title">📈 Stats Overview</div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="card">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px">Top Voted Options</div>
+        <div id="lbList"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const ADMIN_PASS='Shhh12341234';
+const CAT={unboxing:'Unboxing',qa:'Q&A',challenge:'Challenge',other:'Other'};
+const THEME_COLS=['#E8272A','#f97316','#FFD600','#22c55e','#3b82f6','#a855f7','#ec4899','#fff'];
+const MEMBER_COLORS=['#3b82f6','#22c55e','#a855f7','#f97316','#ec4899','#FFD600'];
+const PERMS=[
+  {key:'polls',      label:'📊 View Polls',      desc:'See poll results & vote counts'},
+  {key:'createpoll', label:'➕ Create Polls',     desc:'Create & publish new polls'},
+  {key:'deletepoll', label:'🗑 Delete Polls',     desc:'Permanently remove polls'},
+  {key:'questions',  label:'❓ Questions',        desc:'View, answer & delete questions'},
+  {key:'announce',   label:'📢 Announcements',    desc:'Post banners & send alerts'},
+  {key:'suggest',    label:'💡 Suggestions',      desc:'Approve or reject fan ideas'},
+  {key:'shoutouts',  label:'⭐ Shoutouts',        desc:'Add & remove fan shoutouts'},
+  {key:'moderation', label:'🛡 Word Filter',      desc:'Add/remove banned words'},
+  {key:'hype',       label:'🚂 Hype Train',       desc:'Set & manage hype goals'},
+  {key:'vault',      label:'🔒 Vault',            desc:'Unlock/lock exclusive content'},
+  {key:'media',      label:'📁 Media Library',    desc:'Upload & manage assets'},
+  {key:'stats',      label:'📈 Stats',            desc:'View stats & leaderboard'},
+  {key:'theme',      label:'🎨 Theme Engine',     desc:'Change app accent colours'},
+  {key:'team',       label:'👥 Team Accounts',    desc:'Add or edit team members'},
+];
+const PERM_TAB={polls:'polls',createpoll:'polls',deletepoll:'polls',questions:'questions',announce:'announce',suggest:'suggest',shoutouts:'shoutouts',moderation:'moderation',hype:'hype',vault:'vault',media:'media',stats:'stats',theme:'theme',team:'team'};
+const PRESETS={
+  moderator:{polls:true,createpoll:false,deletepoll:false,questions:true,announce:false,suggest:true,shoutouts:false,moderation:true,hype:false,vault:false,media:false,stats:true,theme:false,team:false},
+  editor:   {polls:true,createpoll:true, deletepoll:false,questions:true,announce:true, suggest:true,shoutouts:true, moderation:true,hype:false,vault:false,media:true, stats:true,theme:false,team:false}
+};
+
+let currentUser={role:'creator',name:'Creator',perms:{}};
+let editingIdx=-1;
+let timers={};
+
+// ── STATE ──
+function loadState(){try{return JSON.parse(localStorage.getItem('s4_state'))||defaultState();}catch(e){return defaultState();}}
+function saveState(s){localStorage.setItem('s4_state',JSON.stringify(s));}
+function defaultState(){
+  return{polls:[{id:1,q:'What should I unbox next?',cat:'unboxing',opts:['Latest Smartphone','Gaming Console','Mystery Blind Box','Wireless Earbuds','International Snack Box'],votes:[4,7,5,3,6],reactions:{fire:12,hype:8,love:5},comments:[{name:'Sarah',color:'#E8272A',text:'Mystery blind box please!!',time:'2h ago'}],open:true,endsAt:null,isMystery:false,mysteryRevealed:false}],questions:[{name:'Alex',color:'#3b82f6',text:'Can you unbox something from Japan?',time:'1h ago',answered:false}],suggestions:[],shoutouts:[],announce:'',vaultUnlocked:false,vaultItems:[],discountCode:null,hypeEnabled:false,hypeGoal:500,creatorOnline:false,creatorTyping:false,themeAccent:null,wordFilter:[],teamMembers:[],mediaLibrary:[]};
+}
+
+// ── LOGIN ──
+function setRole(r){
+  document.getElementById('tabCreator').classList.toggle('active',r==='creator');
+  document.getElementById('tabTeam').classList.toggle('active',r==='team');
+  document.getElementById('teamHint').style.display=r==='team'?'block':'none';
+  document.getElementById('pwInput').placeholder=r==='team'?'Enter your team password':'Enter password';
+  document.getElementById('loginErr').style.display='none';
+}
+
+function doLogin(){
+  const val=document.getElementById('pwInput').value;
+  if(!val){document.getElementById('loginErr').style.display='block';document.getElementById('loginErr').textContent='Please enter a password.';return;}
+  if(val===ADMIN_PASS){currentUser={role:'creator',name:'Creator',perms:{}};enterAdmin();return;}
+  const s=loadState();
+  const m=(s.teamMembers||[]).find(x=>x.pass===val);
+  if(m){currentUser={role:'team',name:m.name,color:m.color,perms:m.perms||{}};enterAdmin();return;}
+  document.getElementById('loginErr').textContent='Wrong password. Try again.';
+  document.getElementById('loginErr').style.display='block';
+}
+
+function enterAdmin(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('adminSite').style.display='block';
+  document.getElementById('loginErr').style.display='none';
+  const badge=document.getElementById('roleBadge');
+  const nameEl=document.getElementById('loggedInName');
+  if(currentUser.role==='creator'){
+    badge.textContent='👑 Creator';
+    badge.style.cssText='background:rgba(255,214,0,0.15);color:var(--yellow);border:1px solid rgba(255,214,0,0.3);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:1px;display:inline-block';
+    nameEl.textContent='';
+  } else {
+    badge.textContent='🔑 '+currentUser.name;
+    badge.style.cssText='background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.3);padding:3px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:1px;display:inline-block';
+    nameEl.textContent='Team Member';
+    lockNav(currentUser.perms);
+  }
+  initAdmin();
+}
+
+function lockNav(perms){
+  let first=null;
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    const m=(btn.getAttribute('onclick')||'').match(/goTab\('([^']+)'/);
+    if(!m)return;
+    const tab=m[1];
+    const ok=PERMS.some(p=>PERM_TAB[p.key]===tab&&perms[p.key]);
+    btn.classList.toggle('locked',!ok);
+    if(ok&&!first)first=btn;
+  });
+  if(first)setTimeout(()=>first.click(),100);
+}
+
+function doLogout(){
+  currentUser={role:'creator',name:'Creator',perms:{}};
+  document.getElementById('adminSite').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('pwInput').value='';
+  document.getElementById('loginErr').style.display='none';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('locked'));
+  setRole('creator');
+}
+
+// ── INIT ──
+function initAdmin(){
+  buildPermGrid();initThemeDots();
+  renderPolls();renderQList();renderSuggestions();renderShoutouts();
+  renderVaultItems();renderFilterTags();renderTeam();renderMedia();renderStats();refreshHype();
+  const s=loadState();
+  if(s.themeAccent)applyTheme(s.themeAccent);
+  if(s.announce){document.getElementById('announceText').value=s.announce;showPreview(s.announce);}
+  setInterval(()=>{renderStats();refreshHype();},6000);
+}
+
+// ── TABS ──
+function goTab(name,btn){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='stats')renderStats();
+  if(name==='questions')renderQList();
+  if(name==='polls')renderPolls();
+  if(name==='suggest')renderSuggestions();
+  if(name==='shoutouts')renderShoutouts();
+  if(name==='vault')renderVaultItems();
+  if(name==='team')renderTeam();
+  if(name==='media')renderMedia();
+  if(name==='moderation')renderFilterTags();
+  if(name==='hype')refreshHype();
+}
+function flash(id){const e=document.getElementById(id);if(!e)return;e.style.display='block';setTimeout(()=>e.style.display='none',2500);}
+
+// ── GHOST ──
+function toggleGhost(){const b=document.getElementById('ghostBanner');b.style.display=b.style.display==='block'?'none':'block';window.open('index.html','_blank');}
+
+// ── POLLS ──
+function addOpt(){const n=document.querySelectorAll('#optInputs .opt-row').length+1;const d=document.createElement('div');d.className='opt-row';d.innerHTML=`<input class="form-input" placeholder="Option ${n}"><button class="remove-opt" onclick="removeOpt(this)">✕</button>`;document.getElementById('optInputs').appendChild(d);}
+function removeOpt(btn){if(document.querySelectorAll('#optInputs .opt-row').length>2)btn.parentElement.remove();}
+function createPoll(){
+  const q=document.getElementById('pollQ').value.trim();
+  const cat=document.getElementById('pollCat').value;
+  const mins=parseInt(document.getElementById('timerMins').value)||null;
+  const isMystery=document.getElementById('isMystery').checked;
+  const opts=[...document.querySelectorAll('#optInputs .form-input')].map(i=>i.value.trim()).filter(Boolean);
+  if(!q||opts.length<2){alert('Please enter a question and at least 2 options.');return;}
+  const s=loadState();
+  const newId=s.polls.length?Math.max(...s.polls.map(p=>p.id))+1:1;
+  s.polls.push({id:newId,q,cat,opts,votes:opts.map(()=>0),reactions:{fire:0,hype:0,love:0},comments:[],open:true,endsAt:mins?Date.now()+mins*60000:null,isMystery,mysteryRevealed:false});
+  saveState(s);
+  document.getElementById('pollQ').value='';document.getElementById('timerMins').value='';document.getElementById('isMystery').checked=false;
+  document.querySelectorAll('#optInputs .form-input').forEach(i=>i.value='');
+  flash('pollFlash');renderPolls();
+}
+function deletePoll(id){if(!confirm('Delete this poll?'))return;const s=loadState();s.polls=s.polls.filter(p=>p.id!==id);saveState(s);renderPolls();}
+function togglePoll(id){const s=loadState();const p=s.polls.find(x=>x.id===id);if(p){p.open=!p.open;if(!p.open)p.endsAt=null;}saveState(s);renderPolls();}
+function revealMystery(id){const s=loadState();const p=s.polls.find(x=>x.id===id);if(p)p.mysteryRevealed=true;saveState(s);renderPolls();}
+function renderPolls(){
+  const s=loadState();const c=document.getElementById('pollList');c.innerHTML='';
+  if(!s.polls.length){c.innerHTML='<div class="empty">No polls yet. Create one above!</div>';return;}
+  s.polls.forEach(p=>{
+    const total=p.votes.reduce((a,b)=>a+b,0);
+    let html=`<div class="poll-card"><div class="poll-card-head"><div>
+      <span class="cat-tag cat-${p.cat}">${CAT[p.cat]||p.cat}</span>
+      <span class="${p.open?'status-open':'status-closed'}">${p.open?'ACTIVE':'CLOSED'}</span>
+      ${p.isMystery?'<span style="font-size:10px;font-weight:800;padding:3px 9px;background:rgba(168,85,247,0.12);color:#a78bfa;border:1px solid rgba(168,85,247,0.25);border-radius:20px;margin-left:6px">🎭 MYSTERY</span>':''}
+      ${p.endsAt&&p.open?`<span class="timer-info" id="at${p.id}"> ⏱ ...</span>`:''}
+      <div class="poll-card-q">${p.q}</div></div>
+      <div class="poll-actions">
+        ${p.isMystery&&!p.mysteryRevealed?`<button class="btn-yellow" onclick="revealMystery(${p.id})" style="font-size:11px;padding:6px 12px">Reveal</button>`:''}
+        <button class="btn-sec" onclick="togglePoll(${p.id})" style="font-size:11px;padding:6px 12px">${p.open?'Close':'Reopen'}</button>
+        <button class="btn-danger" onclick="deletePoll(${p.id})">Delete</button>
+      </div></div>`;
+    p.opts.forEach((o,i)=>{const pct=total>0?Math.round(p.votes[i]/total*100):0;html+=`<div class="opt-result-row"><span class="opt-result-name">${o}</span><div class="opt-bar-bg"><div class="opt-bar-fill" style="width:${pct}%"></div></div><span class="opt-result-pct">${p.votes[i]} (${pct}%)</span></div>`;});
+    html+=`<div class="poll-footer"><span>${total} vote${total!==1?'s':''}</span><span>🔥${p.reactions.fire} ⚡${p.reactions.hype} ❤️${p.reactions.love}</span><span>${p.comments.length} comment${p.comments.length!==1?'s':''}</span>${p.endsAt&&p.open?`<span class="timer-info">Closes ${new Date(p.endsAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>`:''}</div></div>`;
+    c.innerHTML+=html;
+  });
+  startTimers(s.polls.filter(p=>p.open&&p.endsAt));
+}
+function startTimers(polls){Object.values(timers).forEach(t=>clearInterval(t));timers={};polls.forEach(p=>{function tick(){const rem=Math.max(0,Math.round((p.endsAt-Date.now())/1000));const el=document.getElementById('at'+p.id);if(rem<=0){clearInterval(timers[p.id]);const s=loadState();const pp=s.polls.find(x=>x.id===p.id);if(pp){pp.open=false;saveState(s);}renderPolls();return;}const m=Math.floor(rem/60),sec=rem%60;if(el)el.textContent=` ⏱ ${m}:${sec<10?'0':''}${sec} left`;}tick();timers[p.id]=setInterval(tick,1000);});}
+
+async function aiGenPoll(){
+  const q=document.getElementById('pollQ').value.trim();
+  if(!q){alert('Enter a topic in the Poll Question field first.');return;}
+  document.getElementById('aiSpin').style.display='block';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:'Return ONLY a JSON object with keys "question" (string) and "options" (array of 5 strings). No markdown, no extra text.',messages:[{role:'user',content:`Generate a fun unboxing poll for: "${q}". Creative options with emojis.`}]})});
+    const data=await res.json();
+    const text=data.content.map(i=>i.text||'').join('').replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(text);
+    document.getElementById('pollQ').value=parsed.question||q;
+    const inputs=[...document.querySelectorAll('#optInputs .form-input')];
+    parsed.options.forEach((opt,i)=>{if(inputs[i])inputs[i].value=opt;else{const d=document.createElement('div');d.className='opt-row';d.innerHTML=`<input class="form-input" value="${opt}"><button class="remove-opt" onclick="removeOpt(this)">✕</button>`;document.getElementById('optInputs').appendChild(d);}});
+  }catch(e){alert('AI generation failed. Check your connection.');}
+  document.getElementById('aiSpin').style.display='none';
+}
+
+// ── ANNOUNCE ──
+function setAnnounce(){const t=document.getElementById('announceText').value.trim();const s=loadState();s.announce=t;saveState(s);showPreview(t);flash('announceFlash');}
+function clearAnnounce(){document.getElementById('announceText').value='';const s=loadState();s.announce='';saveState(s);document.getElementById('announcePreview').style.display='none';flash('announceFlash');}
+function showPreview(t){const p=document.getElementById('announcePreview');if(t){p.textContent='📢 '+t;p.style.display='block';}else p.style.display='none';}
+function sendAlert(){const t=document.getElementById('announceText').value.trim()||'🔔 Alert from the creator!';const s=loadState();s.announce=t;s.alertPing=Date.now();saveState(s);showPreview(t);flash('announceFlash');}
+function setStatus(mode){const s=loadState();s.creatorOnline=mode!=='offline';s.creatorTyping=mode==='typing';saveState(s);document.getElementById('btnOnline').classList.toggle('on',mode==='online');document.getElementById('btnTyping').classList.toggle('on',mode==='typing');flash('statusFlash');}
+
+// ── HYPE ──
+function enableHype(){const goal=parseInt(document.getElementById('hypeGoalInput').value)||500;const s=loadState();s.hypeEnabled=true;s.hypeGoal=goal;s.hypeUnlocked=false;saveState(s);flash('hypeFlash');refreshHype();}
+function disableHype(){const s=loadState();s.hypeEnabled=false;saveState(s);document.getElementById('hypePreview').style.display='none';flash('hypeFlash');}
+function refreshHype(){const s=loadState();if(!s.hypeEnabled){document.getElementById('hypePreview').style.display='none';return;}document.getElementById('hypePreview').style.display='flex';const tv=s.polls.reduce((a,p)=>a+p.votes.reduce((x,y)=>x+y,0),0);const pct=Math.min(100,Math.round(tv/(s.hypeGoal||500)*100));document.getElementById('hypeBarFill').style.width=pct+'%';document.getElementById('hypePct').textContent=pct+'%';}
+
+// ── VAULT ──
+function addVaultItem(){const t=document.getElementById('vaultTitle').value.trim();const d=document.getElementById('vaultDesc').value.trim();if(!t)return;const s=loadState();if(!s.vaultItems)s.vaultItems=[];s.vaultItems.push({title:t,desc:d});saveState(s);document.getElementById('vaultTitle').value='';document.getElementById('vaultDesc').value='';renderVaultItems();flash('vaultFlash');}
+function removeVaultItem(i){const s=loadState();s.vaultItems.splice(i,1);saveState(s);renderVaultItems();}
+function removeDiscount(){const s=loadState();s.discountCode=null;saveState(s);renderVaultItems();}
+function unlockVault(){const s=loadState();s.vaultUnlocked=true;const code=document.getElementById('discountInput').value.trim();if(code)s.discountCode=code;saveState(s);renderVaultItems();flash('vaultFlash');}
+function lockVault(){const s=loadState();s.vaultUnlocked=false;saveState(s);renderVaultItems();flash('vaultFlash');}
+function renderVaultItems(){
+  const s=loadState();const c=document.getElementById('vaultItems');c.innerHTML='';
+  (s.vaultItems||[]).forEach((item,i)=>{c.innerHTML+=`<div class="vault-item-row"><div><div style="font-size:13px;font-weight:800">${item.title}</div><div style="font-size:11px;color:var(--muted)">${item.desc||'No description'}</div></div><button class="btn-danger" onclick="removeVaultItem(${i})">Remove</button></div>`;});
+  if(s.discountCode)c.innerHTML+=`<div class="vault-item-row"><div><div style="font-size:13px;font-weight:800">🎟 Discount Code</div><div style="font-family:monospace;font-size:15px;color:var(--yellow);letter-spacing:2px">${s.discountCode}</div></div><button class="btn-danger" onclick="removeDiscount()">Remove</button></div>`;
+  const status=document.createElement('p');status.style.cssText='font-size:12px;font-weight:800;margin-top:10px;padding:8px 12px;border-radius:8px;display:inline-block';
+  if(s.vaultUnlocked){status.style.background='rgba(34,197,94,0.1)';status.style.color='#4ade80';status.textContent='🔓 Vault is currently UNLOCKED';}
+  else{status.style.background='rgba(232,39,42,0.08)';status.style.color='#f87171';status.textContent='🔒 Vault is currently LOCKED';}
+  c.appendChild(status);
+}
+
+// ── QUESTIONS ──
+function renderQList(){const s=loadState();const c=document.getElementById('qList');c.innerHTML='';if(!s.questions.length){c.innerHTML='<div class="empty">No viewer questions yet.</div>';return;}s.questions.forEach((q,i)=>{c.innerHTML+=`<div class="q-card"><div class="q-card-head"><div><div class="q-name" style="color:${q.color||'#E8272A'}">${q.name} · <span style="color:var(--muted);font-weight:600">${q.time}</span>${q.answered?'<span class="answered-badge">Answered</span>':''}</div><div class="q-text">${q.text}</div></div><div class="q-actions"><button class="btn-success" onclick="markAnswered(${i})">${q.answered?'Unmark':'✓ Answered'}</button><button class="btn-danger" onclick="deleteQ(${i})">Delete</button></div></div></div>`;});}
+function markAnswered(i){const s=loadState();s.questions[i].answered=!s.questions[i].answered;saveState(s);renderQList();}
+function deleteQ(i){const s=loadState();s.questions.splice(i,1);saveState(s);renderQList();}
+
+// ── SUGGESTIONS ──
+function renderSuggestions(){const s=loadState();const c=document.getElementById('suggestList');c.innerHTML='';const sugs=s.suggestions||[];if(!sugs.length){c.innerHTML='<div class="empty">No suggestions yet.</div>';return;}sugs.forEach((sg,i)=>{c.innerHTML+=`<div class="suggest-card"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div><div style="font-size:12px;font-weight:800;color:${sg.color||'#3b82f6'};margin-bottom:4px">${sg.name} · <span style="color:var(--muted);font-weight:600">${sg.time}</span></div><div style="font-size:14px;color:#ccc">${sg.text}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0">${!sg.approved?`<button class="btn-success" onclick="approveSuggestion(${i})">✓ Approve → Poll</button>`:'<span style="font-size:11px;font-weight:800;color:#4ade80;padding:6px 10px;background:rgba(34,197,94,0.1);border-radius:8px;border:1px solid rgba(34,197,94,0.2)">✓ Approved</span>'}<button class="btn-danger" onclick="deleteSuggestion(${i})">Delete</button></div></div></div>`;});}
+function approveSuggestion(i){const s=loadState();const sg=s.suggestions[i];sg.approved=true;const newId=s.polls.length?Math.max(...s.polls.map(p=>p.id))+1:1;s.polls.push({id:newId,q:sg.text,cat:'other',opts:["Yes, let's do it!",'Maybe next time','Definitely!','Needs more info'],votes:[0,0,0,0],reactions:{fire:0,hype:0,love:0},comments:[],open:true,endsAt:null,isMystery:false,mysteryRevealed:false});saveState(s);renderSuggestions();renderPolls();flash('pollFlash');}
+function deleteSuggestion(i){const s=loadState();s.suggestions.splice(i,1);saveState(s);renderSuggestions();}
+
+// ── SHOUTOUTS ──
+function addShoutout(){const name=document.getElementById('shoutName').value.trim();const text=document.getElementById('shoutText').value.trim();if(!name||!text)return;const s=loadState();if(!s.shoutouts)s.shoutouts=[];s.shoutouts.push({name,text,color:'#FFD600'});saveState(s);document.getElementById('shoutName').value='';document.getElementById('shoutText').value='';renderShoutouts();flash('shoutFlash');}
+function deleteShoutout(i){const s=loadState();s.shoutouts.splice(i,1);saveState(s);renderShoutouts();}
+function renderShoutouts(){const s=loadState();const c=document.getElementById('shoutList');c.innerHTML='';if(!(s.shoutouts||[]).length){c.innerHTML='<div class="empty">No shoutouts yet.</div>';return;}(s.shoutouts||[]).forEach((sh,i)=>{c.innerHTML+=`<div class="shout-card"><div><div style="font-size:13px;font-weight:800;color:var(--yellow)">${sh.name}</div><div style="font-size:13px;color:#ccc;margin-top:2px">${sh.text}</div></div><button class="btn-danger" onclick="deleteShoutout(${i})">Remove</button></div>`;});}
+
+// ── WORD FILTER ──
+function addFilterWord(){const w=document.getElementById('filterWord').value.trim().toLowerCase();if(!w)return;const s=loadState();if(!s.wordFilter)s.wordFilter=[];if(!s.wordFilter.includes(w))s.wordFilter.push(w);saveState(s);document.getElementById('filterWord').value='';renderFilterTags();flash('filterFlash');}
+function removeFilterWord(w){const s=loadState();s.wordFilter=(s.wordFilter||[]).filter(x=>x!==w);saveState(s);renderFilterTags();}
+function renderFilterTags(){const s=loadState();const c=document.getElementById('filterTags');c.innerHTML='';if(!(s.wordFilter||[]).length){c.innerHTML='<div style="font-size:13px;color:var(--muted);padding:6px 0">No words filtered yet.</div>';return;}(s.wordFilter||[]).forEach(w=>{const sp=document.createElement('span');sp.className='filter-tag';sp.innerHTML=`${w} <button onclick="removeFilterWord('${w}')">✕</button>`;c.appendChild(sp);});}
+
+// ── THEME ──
+function initThemeDots(){const s=loadState();const cur=s.themeAccent||'#E8272A';const c=document.getElementById('themeDotsWrap');c.innerHTML='';THEME_COLS.forEach(col=>{const d=document.createElement('div');d.className='theme-dot'+(col===cur?' chosen':'');d.style.background=col;d.onclick=()=>applyTheme(col);c.appendChild(d);});}
+function applyTheme(color){const s=loadState();s.themeAccent=color;saveState(s);document.documentElement.style.setProperty('--accent',color);document.documentElement.style.setProperty('--red',color);document.getElementById('logoIcon').style.background=color;document.getElementById('currentHex').textContent=color;initThemeDots();flash('themeFlash');}
+function applyCustomHex(){const hex=document.getElementById('customHex').value.trim();if(!/^#[0-9A-Fa-f]{6}$/.test(hex)){alert('Enter a valid hex like #E8272A');return;}applyTheme(hex);}
+
+// ── TEAM ──
+function buildPermGrid(){const c=document.getElementById('permGrid');c.innerHTML='';PERMS.forEach(p=>{c.innerHTML+=`<div class="perm-row" id="pr_${p.key}"><div><div class="perm-name">${p.label}</div><div class="perm-desc">${p.desc}</div></div><label class="perm-toggle"><input type="checkbox" id="perm_${p.key}" onchange="onPerm('${p.key}',this.checked)"><span class="perm-slider"></span></label></div>`;});}
+function onPerm(key,val){const r=document.getElementById('pr_'+key);if(r)r.classList.toggle('on',val);}
+function getPerms(){const o={};PERMS.forEach(p=>{const cb=document.getElementById('perm_'+p.key);o[p.key]=cb?cb.checked:false;});return o;}
+function setPerms(perms){PERMS.forEach(p=>{const cb=document.getElementById('perm_'+p.key);if(cb){cb.checked=!!(perms&&perms[p.key]);onPerm(p.key,cb.checked);}});}
+function selectAll(val){PERMS.forEach(p=>{const cb=document.getElementById('perm_'+p.key);if(cb){cb.checked=val;onPerm(p.key,val);}});}
+function applyPreset(name){setPerms(PRESETS[name]);}
+
+function saveTeamMember(){
+  const name=document.getElementById('teamName').value.trim();
+  const pass=document.getElementById('teamPass').value.trim();
+  if(!name){alert('Please enter a name.');return;}
+  if(!pass||pass.length<4){alert('Password must be at least 4 characters.');return;}
+  if(pass===ADMIN_PASS){alert('That password is reserved.');return;}
+  const s=loadState();if(!s.teamMembers)s.teamMembers=[];
+  const dup=s.teamMembers.find((m,i)=>m.pass===pass&&i!==editingIdx);
+  if(dup){alert('That password is already in use.');return;}
+  const perms=getPerms();
+  if(editingIdx>=0){
+    s.teamMembers[editingIdx]={...s.teamMembers[editingIdx],name,pass,perms};
+  } else {
+    const color=MEMBER_COLORS[s.teamMembers.length%MEMBER_COLORS.length];
+    s.teamMembers.push({name,pass,perms,color});
+  }
+  saveState(s);
+  document.getElementById('teamName').value='';document.getElementById('teamPass').value='';
+  selectAll(false);editingIdx=-1;
+  document.getElementById('teamSaveBtn').textContent='Add Team Member ▶';
+  document.getElementById('teamCancelBtn').style.display='none';
+  renderTeam();flash('teamFlash');
+}
+
+function editMember(i){
+  const s=loadState();const m=s.teamMembers[i];
+  document.getElementById('teamName').value=m.name;
+  document.getElementById('teamPass').value=m.pass;
+  setPerms(m.perms);editingIdx=i;
+  document.getElementById('teamSaveBtn').textContent='Save Changes ▶';
+  document.getElementById('teamCancelBtn').style.display='block';
+  document.getElementById('teamName').scrollIntoView({behavior:'smooth',block:'center'});
+  document.getElementById('teamName').focus();
+}
+
+function cancelEdit(){editingIdx=-1;document.getElementById('teamName').value='';document.getElementById('teamPass').value='';selectAll(false);document.getElementById('teamSaveBtn').textContent='Add Team Member ▶';document.getElementById('teamCancelBtn').style.display='none';}
+function removeTeamMember(i){if(!confirm('Remove this team member?'))return;const s=loadState();s.teamMembers.splice(i,1);saveState(s);renderTeam();}
+
+function renderTeam(){
+  const s=loadState();const c=document.getElementById('teamList');c.innerHTML='';
+  if(!(s.teamMembers||[]).length){c.innerHTML='<div class="empty">No team members yet. Fill the form above to add one.</div>';return;}
+  s.teamMembers.forEach((m,i)=>{
+    const granted=PERMS.filter(p=>m.perms&&m.perms[p.key]);
+    const denied=PERMS.filter(p=>!m.perms||!m.perms[p.key]);
+    const gChips=granted.map(p=>`<span style="font-size:10px;font-weight:800;padding:3px 8px;background:rgba(34,197,94,0.1);color:#4ade80;border:1px solid rgba(34,197,94,0.2);border-radius:20px;white-space:nowrap">${p.label}</span>`).join('');
+    const dChips=denied.map(p=>`<span style="font-size:10px;font-weight:800;padding:3px 8px;background:rgba(255,255,255,0.04);color:var(--muted);border:1px solid var(--border);border-radius:20px;white-space:nowrap">${p.label}</span>`).join('');
+    c.innerHTML+=`<div class="team-card">
+      <div class="team-card-head">
+        <div class="team-avatar" style="background:${m.color||'#3b82f6'}">${m.name.charAt(0).toUpperCase()}</div>
+        <div class="team-info"><div class="team-name-label">${m.name}</div><div class="team-perm-count">${granted.length} of ${PERMS.length} permissions</div></div>
+        <button class="btn-yellow" onclick="editMember(${i})" style="font-size:12px;padding:7px 14px">✏️ Edit</button>
+        <button class="btn-danger" onclick="removeTeamMember(${i})">Remove</button>
+      </div>
+      <div style="margin-bottom:10px"><div style="font-size:11px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">✓ Can access</div><div style="display:flex;flex-wrap:wrap;gap:4px">${gChips||'<span style="font-size:12px;color:var(--muted)">None</span>'}</div></div>
+      <div><div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px">✕ No access</div><div style="display:flex;flex-wrap:wrap;gap:4px">${dChips}</div></div>
+    </div>`;
+  });
+}
+
+// ── MEDIA ──
+function addMedia(){const name=document.getElementById('mediaName').value.trim();const url=document.getElementById('mediaUrl').value.trim();const type=document.getElementById('mediaType').value;if(!name)return;const emojis={image:'🖼',video:'🎥',doc:'📄',other:'📦'};const s=loadState();if(!s.mediaLibrary)s.mediaLibrary=[];s.mediaLibrary.push({name,url,type,emoji:emojis[type]||'📦',added:new Date().toLocaleDateString()});saveState(s);document.getElementById('mediaName').value='';document.getElementById('mediaUrl').value='';renderMedia();flash('mediaFlash');}
+function removeMedia(i){const s=loadState();s.mediaLibrary.splice(i,1);saveState(s);renderMedia();}
+function renderMedia(){const s=loadState();const c=document.getElementById('mediaList');c.innerHTML='';if(!(s.mediaLibrary||[]).length){c.innerHTML='<div class="empty">No assets yet.</div>';return;}(s.mediaLibrary||[]).forEach((m,i)=>{c.innerHTML+=`<div class="media-row"><div class="media-thumb">${m.emoji}</div><div class="media-info"><div class="media-name">${m.name}</div><div class="media-meta">${m.url?`<a href="${m.url}" target="_blank" style="color:var(--blue)">${m.url.length>50?m.url.substring(0,50)+'...':m.url}</a>`:'No URL'} · ${m.added}</div></div><button class="btn-danger" onclick="removeMedia(${i})">Remove</button></div>`;});}
+
+// ── STATS ──
+function renderStats(){const s=loadState();const tv=s.polls.reduce((a,p)=>a+p.votes.reduce((x,y)=>x+y,0),0);const tc=s.polls.reduce((a,p)=>a+p.comments.length,0);const tr=s.polls.reduce((a,p)=>a+p.reactions.fire+p.reactions.hype+p.reactions.love,0);document.getElementById('statsGrid').innerHTML=`<div class="stat-box"><div class="stat-num">${s.polls.length}</div><div class="stat-lbl">Polls</div></div><div class="stat-box"><div class="stat-num">${s.polls.filter(p=>p.open).length}</div><div class="stat-lbl">Active</div></div><div class="stat-box"><div class="stat-num">${tv}</div><div class="stat-lbl">Votes</div></div><div class="stat-box"><div class="stat-num">${s.questions.length}</div><div class="stat-lbl">Questions</div></div><div class="stat-box"><div class="stat-num">${tc}</div><div class="stat-lbl">Comments</div></div><div class="stat-box"><div class="stat-num">${tr}</div><div class="stat-lbl">Reactions</div></div><div class="stat-box"><div class="stat-num">${(s.suggestions||[]).length}</div><div class="stat-lbl">Suggestions</div></div><div class="stat-box"><div class="stat-num">${(s.teamMembers||[]).length}</div><div class="stat-lbl">Team</div></div>`;const allOpts=[];s.polls.forEach(p=>p.opts.forEach((o,i)=>allOpts.push({label:o,votes:p.votes[i],poll:p.q})));allOpts.sort((a,b)=>b.votes-a.votes);const lb=document.getElementById('lbList');lb.innerHTML='';if(!allOpts.length){lb.innerHTML='<div class="empty" style="padding:20px">No votes yet.</div>';return;}allOpts.slice(0,10).forEach((o,i)=>{lb.innerHTML+=`<div class="lb-row"><span class="lb-rank${i<3?' top':''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</span><div><div class="lb-name">${o.label}</div><div class="lb-meta">${o.poll}</div></div><span class="lb-votes">${o.votes} vote${o.votes!==1?'s':''}</span></div>`;});}
+</script>
+</body>
+</html>
